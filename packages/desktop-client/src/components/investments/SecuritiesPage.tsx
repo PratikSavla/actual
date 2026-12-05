@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { SecurityAutocomplete } from '#components/autocomplete/SecurityAutocomplete';
 import { Page } from '#components/Page';
+import { useNavigate } from '#hooks/useNavigate';
 import { investmentQueries, useUpdatePricesMutation } from '#investments';
 
 import { SecurityDetails } from './SecurityDetails';
@@ -22,6 +23,7 @@ export function SecuritiesPage() {
     investmentQueries.priceServerAvailable(),
   );
   const updatePrices = useUpdatePricesMutation();
+  const navigate = useNavigate();
   const [selectedId, setSelectedId] = useState<SecurityEntity['id'] | null>(
     null,
   );
@@ -67,6 +69,9 @@ export function SecuritiesPage() {
           ) : (
             <Trans>Update all prices</Trans>
           )}
+        </Button>
+        <Button onPress={() => navigate('/securities/sources')}>
+          <Trans>Price sources</Trans>
         </Button>
       </View>
 

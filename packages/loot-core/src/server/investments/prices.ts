@@ -3,9 +3,11 @@ import { logger } from '#platform/server/log';
 import { runMutator } from '#server/mutators';
 import type { PricePoint } from '#shared/investment-prices';
 import * as monthUtils from '#shared/months';
-import type { SecurityEntity } from '#types/models';
+import { customSourceId } from '#shared/price-sources';
+import type { PriceSourceEntity, SecurityEntity } from '#types/models';
 
 import { fetchRemoteHistory, isPriceServerAvailable } from './price-client';
+import { getPriceSources } from './price-sources';
 import {
   notifyRevaluationChanges,
   recomputeAllRevaluations,
@@ -43,6 +45,7 @@ async function fetchSecurityHistory(
   security: SecurityEntity,
   firstUse: string,
   today: string,
+  source: PriceSourceEntity | null,
 ): Promise<FetchedHistory | null> {
   const stored = await getStoredPriceRange(security.id);
   const wanted = monthUtils.subDays(firstUse, BACKFILL_LEAD_DAYS);
@@ -54,9 +57,11 @@ async function fetchSecurityHistory(
     return null;
   }
   const history = await fetchRemoteHistory(
+    security.provider,
     security.provider_symbol || security.symbol,
     from,
     today,
+    source,
   );
   return {
     security,
@@ -67,6 +72,17 @@ async function fetchSecurityHistory(
       close: price.close,
     })),
   };
+}
+
+// Manual securities have none, and a custom source may be gone or turned off
+function hasPriceSource(
+  security: SecurityEntity,
+  source: PriceSourceEntity | null,
+): boolean {
+  if (security.provider === 'manual') {
+    return false;
+  }
+  return customSourceId(security.provider) === null || source?.enabled === true;
 }
 
 /**
@@ -83,10 +99,20 @@ export async function updatePrices(
   }
 
   const today = monthUtils.currentDay();
-  const firstUse = await getSecurityFirstUse();
-  const targets = (await getSecurities()).filter(
+  const [firstUse, securities, customSources] = await Promise.all([
+    getSecurityFirstUse(),
+    getSecurities(),
+    getPriceSources(),
+  ]);
+  const sourceFor = (security: SecurityEntity) => {
+    const sourceId = customSourceId(security.provider);
+    return sourceId
+      ? (customSources.find(source => source.id === sourceId) ?? null)
+      : null;
+  };
+  const targets = securities.filter(
     security =>
-      security.provider === 'yahoo' &&
+      hasPriceSource(security, sourceFor(security)) &&
       firstUse.has(security.id) &&
       (!securityIds || securityIds.includes(security.id)) &&
       (force ||
@@ -104,6 +130,7 @@ export async function updatePrices(
           security,
           firstUse.get(security.id) ?? today,
           today,
+          sourceFor(security),
         ),
       ),
     );
@@ -126,7 +153,7 @@ export async function updatePrices(
   const { written, changes } = await runMutator(async () => {
     let written = 0;
     for (const { security, prices, currency } of fetched) {
-      written += await upsertPrices(prices, 'yahoo');
+      written += await upsertPrices(prices, security.provider);
       if (currency && !security.currency) {
         await updateSecurity({ id: security.id, currency });
       }

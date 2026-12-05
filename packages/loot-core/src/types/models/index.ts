@@ -19,6 +19,7 @@ export type * from './pluggyai';
 export type * from './reports';
 export type * from './rule';
 export type * from './schedule';
+export type * from './price-source';
 export type * from './security';
 export type * from './simplefin';
 export type * from './transaction';

@@ -5,9 +5,17 @@ export type SecurityQuoteType =
   | 'crypto'
   | 'currency'
   | 'index'
+  | 'bond'
   | 'other';
 
-export type SecurityPriceProvider = 'yahoo' | 'manual';
+// A built-in source of the sync server, "manual" for prices entered by
+// hand, or "custom:<price source id>" for a source defined in the budget
+export type SecurityPriceProvider =
+  | 'yahoo'
+  | 'nse'
+  | 'manual'
+  | CustomPriceProvider;
+export type CustomPriceProvider = `custom:${string}`;
 
 export type SecurityEntity = {
   id: string;
@@ -37,6 +45,11 @@ export type SecuritySearchResult = {
   exchange: string | null;
   quote_type: SecurityQuoteType | null;
   provider: SecurityPriceProvider;
+  currency?: string | null;
+  // Short name of the price source, e.g. "NSE"
+  source_name?: string;
+  // An offer to use the typed symbol with a source that can't search
+  is_suggestion?: boolean;
   // Set when the security already exists in this budget
   id?: SecurityEntity['id'];
 };

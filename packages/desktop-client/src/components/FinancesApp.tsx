@@ -520,6 +520,21 @@ export function FinancesApp() {
                         }
                       />
                     )}
+                    {isInvestmentTrackingEnabled && (
+                      <Route
+                        path="/securities/sources"
+                        element={
+                          <NarrowNotSupported>
+                            <ErrorBoundary
+                              FallbackComponent={FeatureErrorFallback}
+                              resetKeys={[location.pathname]}
+                            >
+                              <WideComponent name="PriceSources" />
+                            </ErrorBoundary>
+                          </NarrowNotSupported>
+                        }
+                      />
+                    )}
 
                     <Route
                       path="/gocardless/link"

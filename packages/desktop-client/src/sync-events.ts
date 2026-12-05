@@ -174,6 +174,12 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
         });
       }
 
+      if (tables.includes('price_sources')) {
+        void queryClient.invalidateQueries({
+          queryKey: investmentQueries.priceSources(),
+        });
+      }
+
       if (
         tables.includes('transactions') ||
         tables.includes('security_prices') ||

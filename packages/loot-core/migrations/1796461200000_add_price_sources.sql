@@ -1,0 +1,11 @@
+BEGIN TRANSACTION;
+
+CREATE TABLE IF NOT EXISTS price_sources (
+  id TEXT PRIMARY KEY,
+  name TEXT,
+  definition TEXT,
+  enabled INTEGER DEFAULT 1,
+  tombstone INTEGER DEFAULT 0
+);
+
+COMMIT;

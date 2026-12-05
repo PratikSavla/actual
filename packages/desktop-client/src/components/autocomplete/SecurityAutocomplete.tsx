@@ -11,6 +11,7 @@ import type {
 } from '@actual-app/core/types/models';
 import { css } from '@emotion/css';
 import { useQuery } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
 
 import { investmentQueries, useCreateSecurityMutation } from '#investments';
 
@@ -38,11 +39,30 @@ function toLocalItem(security: SecurityEntity): SecurityItem {
   };
 }
 
-function toRemoteItem(result: SecuritySearchResult): SecurityItem {
+function toRemoteItem(
+  result: SecuritySearchResult,
+  t: TFunction,
+): SecurityItem {
+  const source = result.source_name;
   return {
-    id: REMOTE_ID_PREFIX + result.symbol,
+    // The same symbol can come from several sources
+    id: `${REMOTE_ID_PREFIX}${result.provider}:${result.symbol}`,
     name: result.symbol,
-    description: [result.name, result.exchange].filter(Boolean).join(' · '),
+    description: result.is_suggestion
+      ? t('Use "{{symbol}}" from {{source}}', {
+          symbol: result.symbol,
+          source,
+        })
+      : [
+          result.name,
+          result.exchange,
+          // Only worth saying when the exchange doesn't already say it
+          source &&
+            source !== result.exchange &&
+            t('via {{source}}', { source }),
+        ]
+          .filter(Boolean)
+          .join(' · '),
     isRemote: true,
     result,
   };
@@ -124,7 +144,17 @@ export function SecurityAutocomplete({
   const { results, isSearching } = useRemoteSecuritySearch(query);
 
   const localItems = securities.map(toLocalItem);
-  const remoteItems = results.map(toRemoteItem);
+  // A result added since the search ran is listed with the budget's own
+  const isInBudget = (result: SecuritySearchResult) =>
+    securities.some(
+      security =>
+        security.provider === result.provider &&
+        (security.provider_symbol || security.symbol).toUpperCase() ===
+          result.symbol.toUpperCase(),
+    );
+  const remoteItems = results
+    .filter(result => !isInBudget(result))
+    .map(result => toRemoteItem(result, t));
   const suggestions = [...localItems, ...remoteItems];
 
   async function handleSelect(id: string | null) {
@@ -141,6 +171,7 @@ export function SecurityAutocomplete({
       name: item.result.name,
       exchange: item.result.exchange,
       quote_type: item.result.quote_type,
+      currency: item.result.currency ?? null,
       provider: item.result.provider,
       provider_symbol: item.result.symbol,
     });
@@ -205,7 +236,8 @@ function SecurityList({
   return (
     <View style={{ maxHeight: 320, overflowY: 'auto' }}>
       {items.map((item, index) => (
-        <View key={item.id}>
+        // Rows keep their height in a long, scrolling list
+        <View key={item.id} style={{ flexShrink: 0 }}>
           {index === 0 && !item.isRemote && (
             <ItemHeader title={t('In this budget')} type="account" />
           )}

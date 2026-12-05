@@ -242,6 +242,13 @@ export const schema = {
     source: f('string'),
     tombstone: f('boolean'),
   },
+  price_sources: {
+    id: f('id'),
+    name: f('string', { required: true }),
+    definition: f('json', { required: true }),
+    enabled: f('boolean', { default: true }),
+    tombstone: f('boolean'),
+  },
   payee_locations: {
     id: f('id'),
     payee_id: f('id', { ref: 'payees', required: true }),
@@ -326,6 +333,8 @@ export const schemaConfig: SchemaConfig = {
           return [{ $nocase: '$symbol' }, 'id'];
         case 'security_prices':
           return ['security_id', 'date', 'id'];
+        case 'price_sources':
+          return [{ $nocase: '$name' }, 'id'];
         case 'dashboard_pages':
           return ['sort_order', 'id'];
         case 'schedules':

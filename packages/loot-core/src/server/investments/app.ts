@@ -3,20 +3,19 @@ import { createApp } from '#server/app';
 import { mutator } from '#server/mutators';
 import { addSyncListener } from '#server/sync';
 import { undoable } from '#server/undo';
-import type {
-  SecurityEntity,
-  SecurityPriceEntity,
-  SecuritySearchResult,
-} from '#types/models';
+import type { SecurityEntity, SecurityPriceEntity } from '#types/models';
 
 import { getHoldings, getPortfolioHistory } from './portfolio';
+import { getBuiltInSources, isPriceServerAvailable } from './price-client';
 import {
-  isPriceServerAvailable,
-  PriceServerUnavailableError,
-  searchRemoteSecurities,
-} from './price-client';
+  deletePriceSource,
+  getPriceSources,
+  savePriceSource,
+  testPriceSource,
+} from './price-sources';
 import { updatePrices } from './prices';
 import { recomputeAllRevaluations, revaluationService } from './revaluation';
+import { searchSecurities } from './search';
 import {
   deletePrice,
   deleteSecurity,
@@ -44,6 +43,11 @@ export type InvestmentsHandlers = {
   'investments-get-portfolio-history': typeof getPortfolioHistory;
   'investments-recompute': typeof recomputeAllRevaluations;
   'investments-price-server-available': typeof isPriceServerAvailable;
+  'price-sources-get': typeof getPriceSources;
+  'price-sources-built-in': typeof getBuiltInSourcesHandler;
+  'price-source-save': typeof savePriceSource;
+  'price-source-delete': typeof deletePriceSource;
+  'price-source-test': typeof testPriceSource;
 };
 
 export const app = createApp<InvestmentsHandlers>();
@@ -62,71 +66,14 @@ app.method('investments-get-holdings', getHoldings);
 app.method('investments-get-portfolio-history', getPortfolioHistory);
 app.method('investments-recompute', mutator(recomputeAllRevaluations));
 app.method('investments-price-server-available', isPriceServerAvailable);
+app.method('price-sources-get', getPriceSources);
+app.method('price-sources-built-in', getBuiltInSourcesHandler);
+app.method('price-source-save', mutator(undoable(savePriceSource)));
+app.method('price-source-delete', mutator(undoable(deletePriceSource)));
+app.method('price-source-test', testPriceSource);
 
 app.service(revaluationService);
 app.service(missingPriceService);
-
-const MAX_SEARCH_RESULTS = 15;
-
-async function searchSecurities({
-  query,
-  includeRemote = true,
-}: {
-  query: string;
-  includeRemote?: boolean;
-}): Promise<{ results: SecuritySearchResult[]; remoteError: string | null }> {
-  const term = query.trim().toUpperCase();
-  const local = await getSecurities();
-  const localMatches: SecuritySearchResult[] = local
-    .filter(
-      s =>
-        term === '' ||
-        s.symbol.toUpperCase().includes(term) ||
-        (s.name ?? '').toUpperCase().includes(term),
-    )
-    .map(s => ({
-      id: s.id,
-      symbol: s.symbol,
-      name: s.name,
-      exchange: s.exchange,
-      quote_type: s.quote_type,
-      provider: s.provider,
-    }));
-
-  if (!includeRemote || term.length < 1) {
-    return { results: localMatches, remoteError: null };
-  }
-
-  let remoteError: string | null = null;
-  let remote: SecuritySearchResult[] = [];
-  try {
-    const known = new Set(
-      local.map(s => (s.provider_symbol || s.symbol).toUpperCase()),
-    );
-    remote = (await searchRemoteSecurities(query.trim()))
-      .filter(r => !known.has(r.symbol.toUpperCase()))
-      .map(r => ({
-        symbol: r.symbol,
-        name: r.name,
-        exchange: r.exchange,
-        quote_type: r.quote_type,
-        provider: r.provider,
-      }));
-  } catch (error) {
-    remoteError =
-      error instanceof PriceServerUnavailableError
-        ? 'no-server'
-        : error instanceof Error
-          ? error.message
-          : 'unknown';
-    logger.warn('Security search failed', remoteError);
-  }
-
-  return {
-    results: [...localMatches, ...remote].slice(0, MAX_SEARCH_RESULTS),
-    remoteError,
-  };
-}
 
 async function createSecurity(
   security: Pick<NewSecurity, 'symbol'> & Partial<NewSecurity>,
@@ -148,8 +95,18 @@ async function createSecurity(
     currency: security.currency ?? null,
     provider,
     provider_symbol:
-      security.provider_symbol ?? (provider === 'yahoo' ? symbol : null),
+      security.provider_symbol ?? (provider === 'manual' ? null : symbol),
   });
+}
+
+// The sources the sync server offers itself; empty without a server
+async function getBuiltInSourcesHandler() {
+  try {
+    return await getBuiltInSources();
+  } catch (error) {
+    logger.warn('Could not list the price sources of the server', error);
+    return [];
+  }
 }
 
 async function updateSecurityHandler(

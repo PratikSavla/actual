@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
-import { Input } from '@actual-app/components/input';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
@@ -23,11 +21,10 @@ import {
   investmentQueries,
   useDeleteSecurityPriceMutation,
   useSetSecurityPriceMutation,
-  useUpdatePricesMutation,
-  useUpdateSecurityMutation,
 } from '#investments';
 
 import { ManualPriceForm } from './ManualPriceForm';
+import { PriceSourcePicker } from './PriceSourcePicker';
 
 const RECENT_PRICES_SHOWN = 15;
 
@@ -45,14 +42,7 @@ export function SecurityDetails({ security }: { security: SecurityEntity }) {
   );
   const setPrice = useSetSecurityPriceMutation();
   const deletePrice = useDeleteSecurityPriceMutation();
-  const updateSecurity = useUpdateSecurityMutation();
-  const updatePrices = useUpdatePricesMutation();
   const animation = useRechartsAnimation();
-  const [providerSymbol, setProviderSymbol] = useState(
-    security.provider_symbol ?? security.symbol,
-  );
-
-  const isProviderBacked = security.provider !== 'manual';
   const chartData = prices.map(price => ({ x: price.date, y: price.close }));
 
   return (
@@ -115,42 +105,7 @@ export function SecurityDetails({ security }: { security: SecurityEntity }) {
         </Text>
       )}
 
-      {isProviderBacked && (
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-          <Text>
-            <Trans>Price lookup symbol</Trans>
-          </Text>
-          <Input
-            value={providerSymbol}
-            aria-label={t('Price lookup symbol')}
-            onChangeValue={setProviderSymbol}
-            style={{ width: 140 }}
-          />
-          <Button
-            isDisabled={
-              providerSymbol.trim() === '' ||
-              providerSymbol === (security.provider_symbol ?? security.symbol)
-            }
-            onPress={() =>
-              updateSecurity.mutate({
-                id: security.id,
-                provider_symbol: providerSymbol.trim().toUpperCase(),
-              })
-            }
-          >
-            <Trans>Save</Trans>
-          </Button>
-          <Button
-            variant="bare"
-            isDisabled={updatePrices.isPending}
-            onPress={() =>
-              updatePrices.mutate({ securityIds: [security.id], force: true })
-            }
-          >
-            <Trans>Refresh prices</Trans>
-          </Button>
-        </View>
-      )}
+      <PriceSourcePicker security={security} />
 
       <View style={{ gap: 6 }}>
         <Text style={{ fontWeight: 600 }}>

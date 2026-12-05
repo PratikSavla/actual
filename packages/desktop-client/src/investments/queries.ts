@@ -2,6 +2,8 @@ import { send } from '@actual-app/core/platform/client/connection';
 import type { PortfolioInterval } from '@actual-app/core/server/investments/portfolio';
 import type {
   AccountHoldings,
+  BuiltInPriceSource,
+  PriceSourceEntity,
   SecurityEntity,
   SecurityPriceEntity,
 } from '@actual-app/core/types/models';
@@ -12,6 +14,23 @@ export const investmentQueries = {
   securities: () => [...investmentQueries.all(), 'securities'],
   // Everything derived from transactions or prices
   valuations: () => [...investmentQueries.all(), 'valuations'],
+  priceSources: () => [...investmentQueries.all(), 'price-sources'],
+
+  customPriceSources: () =>
+    queryOptions<PriceSourceEntity[]>({
+      queryKey: [...investmentQueries.priceSources(), 'custom'],
+      queryFn: () => send('price-sources-get'),
+      placeholderData: [],
+      // Invalidated by sync events
+      staleTime: Infinity,
+    }),
+
+  builtInPriceSources: () =>
+    queryOptions<BuiltInPriceSource[]>({
+      queryKey: [...investmentQueries.priceSources(), 'built-in'],
+      queryFn: () => send('price-sources-built-in'),
+      staleTime: 10 * 60 * 1000,
+    }),
 
   securityList: () =>
     queryOptions<SecurityEntity[]>({

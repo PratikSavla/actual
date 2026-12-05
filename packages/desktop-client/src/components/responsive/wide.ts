@@ -24,3 +24,4 @@ export { UserDirectoryPage } from '#components/admin/UserDirectory/UserDirectory
 export { Account as Category } from '#components/accounts/Account';
 
 export { SecuritiesPage as Securities } from '#components/investments/SecuritiesPage';
+export { PriceSourcesPage as PriceSources } from '#components/investments/PriceSourcesPage';

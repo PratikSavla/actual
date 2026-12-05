@@ -232,6 +232,15 @@ export type DbSecurity = {
   tombstone: 1 | 0;
 };
 
+export type DbPriceSource = {
+  id: string;
+  name: string;
+  // JSON of a PriceSourceDefinition
+  definition: string;
+  enabled: 1 | 0;
+  tombstone: 1 | 0;
+};
+
 export type DbSecurityPrice = {
   id: string;
   security_id: DbSecurity['id'];

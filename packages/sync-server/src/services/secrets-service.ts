@@ -23,6 +23,18 @@ export const SecretName = {
   enablebanking_secretKey: 'enablebanking_secretKey',
 };
 
+// API keys of user-defined price sources, one per source id
+const PRICE_SOURCE_SECRET = /^price_source_[a-z0-9-]{1,40}$/;
+
+export function priceSourceSecretName(sourceId: string): string {
+  return `price_source_${sourceId.toLowerCase()}`;
+}
+
+/** Whether a secret name may be stored, read or removed. */
+export function isKnownSecretName(name: string): boolean {
+  return name in SecretName || PRICE_SOURCE_SECRET.test(name);
+}
+
 function getSecretKey(name: string, fileId: string | null) {
   return fileId == null ? name : `${name}:${fileId}`;
 }

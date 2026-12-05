@@ -1,7 +1,7 @@
 import express from 'express';
 
 import { isAdmin } from './account-db';
-import { SecretName, secretsService } from './services/secrets-service';
+import { isKnownSecretName, secretsService } from './services/secrets-service';
 import * as UserService from './services/user-service';
 import {
   requestLoggerMiddleware,
@@ -41,7 +41,7 @@ app.post('/', async (req, res) => {
   const fileId = req.get('X-Actual-File-Id');
   const perBudgetFile = fileId != null;
 
-  if (!(name in SecretName)) {
+  if (!isKnownSecretName(name)) {
     res.status(400).send({
       status: 'error',
       reason: 'invalid-secret-name',
@@ -88,7 +88,7 @@ app.delete('/:name', async (req, res) => {
   const fileId = req.get('X-Actual-File-Id');
   const perBudgetFile = fileId != null;
 
-  if (!(name in SecretName)) {
+  if (!isKnownSecretName(name)) {
     res.status(404).send('key not found');
     return;
   }
@@ -135,7 +135,7 @@ app.get('/:name', async (req, res) => {
   const fileId = req.get('X-Actual-File-Id');
   const perBudgetFile = fileId != null;
 
-  if (!(name in SecretName)) {
+  if (!isKnownSecretName(name)) {
     res.status(404).send('key not found');
     return;
   }

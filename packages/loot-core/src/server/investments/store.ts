@@ -6,6 +6,7 @@ import * as db from '#server/db';
 import type { DbSecurity, DbSecurityPrice } from '#server/db';
 import type { PricePoint } from '#shared/investment-prices';
 import type { InvestmentTransaction } from '#shared/investments';
+import { normalizeProvider } from '#shared/price-sources';
 import type {
   SecurityEntity,
   SecurityPriceEntity,
@@ -26,7 +27,7 @@ function toSecurityEntity(row: DbSecurity): SecurityEntity {
     exchange: row.exchange,
     quote_type: normalizeQuoteType(row.quote_type),
     currency: row.currency,
-    provider: row.provider === 'yahoo' ? 'yahoo' : 'manual',
+    provider: normalizeProvider(row.provider),
     provider_symbol: row.provider_symbol,
   };
 }
@@ -132,7 +133,7 @@ export async function getPriceEntities(
     security_id: row.security_id,
     date: db.fromDateRepr(row.date),
     close: row.close,
-    source: row.source === 'yahoo' ? 'yahoo' : 'manual',
+    source: normalizeProvider(row.source),
   }));
 }
 
