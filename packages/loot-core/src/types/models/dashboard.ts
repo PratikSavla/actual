@@ -390,8 +390,29 @@ export type AgeOfMoneyWidget = AbstractWidget<
   } | null
 >;
 
+export type PortfolioValueRange =
+  | '3M'
+  | '6M'
+  | 'YTD'
+  | '1Y'
+  | '3Y'
+  | '5Y'
+  | 'ALL';
+
+export type PortfolioValueWidget = AbstractWidget<
+  'portfolio-value-card',
+  {
+    name?: string;
+    range?: PortfolioValueRange;
+    // Investment accounts to include; all of them when empty
+    accountIds?: string[];
+    mode?: 'total' | 'securities';
+  } | null
+>;
+
 type SpecializedWidget =
   | NetWorthWidget
+  | PortfolioValueWidget
   | CashFlowWidget
   | SpendingWidget
   | BudgetAnalysisWidget

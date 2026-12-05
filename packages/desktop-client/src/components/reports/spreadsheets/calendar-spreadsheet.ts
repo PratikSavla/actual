@@ -85,6 +85,13 @@ export function calendarSpreadsheet(
         .filter({
           [conditionsOpKey]: filters,
         })
+        // Investment revaluations are a change in value, not money in or out
+        .filter({
+          $or: [
+            { investment_action: null },
+            { investment_action: { $ne: 'revaluation' } },
+          ],
+        })
         .groupBy(['date'])
         .select(['date', { amount: { $sum: '$amount' } }]);
 

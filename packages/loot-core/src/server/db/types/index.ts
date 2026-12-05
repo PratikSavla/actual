@@ -38,6 +38,7 @@ export type DbAccount = {
     | 'not-configured'
     | null;
   account_group_id?: DbAccountGroup['id'] | null;
+  account_kind?: 'investment' | null;
 };
 
 export type DbAccountGroup = {
@@ -212,6 +213,32 @@ export type DbTransaction = {
   pending?: 1 | 0 | null;
   location?: string | null;
   type?: string | null;
+  security_id?: DbSecurity['id'] | null;
+  investment_action?: string | null;
+  units?: number | null;
+  unit_price?: number | null;
+  fee?: number | null;
+};
+
+export type DbSecurity = {
+  id: string;
+  symbol: string;
+  name: string | null;
+  exchange: string | null;
+  quote_type: string | null;
+  currency: string | null;
+  provider: string | null;
+  provider_symbol: string | null;
+  tombstone: 1 | 0;
+};
+
+export type DbSecurityPrice = {
+  id: string;
+  security_id: DbSecurity['id'];
+  date: number;
+  close: number;
+  source: string | null;
+  tombstone: 1 | 0;
 };
 
 export type DbReflectBudget = {

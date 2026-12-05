@@ -11,6 +11,7 @@ import {
   closeAndDownloadBudget,
   uploadBudget,
 } from './budgetfiles/budgetfilesSlice';
+import { investmentQueries } from './investments';
 import { pushModal } from './modals/modalsSlice';
 import { addNotification } from './notifications/notificationsSlice';
 import type { Notification } from './notifications/notificationsSlice';
@@ -164,6 +165,23 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
       if (tables.includes('accounts')) {
         void queryClient.invalidateQueries({
           queryKey: accountQueries.lists(),
+        });
+      }
+
+      if (tables.includes('securities')) {
+        void queryClient.invalidateQueries({
+          queryKey: investmentQueries.securities(),
+        });
+      }
+
+      if (
+        tables.includes('transactions') ||
+        tables.includes('security_prices') ||
+        tables.includes('securities') ||
+        tables.includes('accounts')
+      ) {
+        void queryClient.invalidateQueries({
+          queryKey: investmentQueries.valuations(),
         });
       }
 

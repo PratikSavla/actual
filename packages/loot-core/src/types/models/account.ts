@@ -1,5 +1,6 @@
 import type { AccountGroupEntity } from './account-group';
 import type { BankSyncProviders } from './bank-sync';
+import type { AccountKind } from './security';
 
 export type AccountEntity = {
   id: string;
@@ -10,6 +11,7 @@ export type AccountEntity = {
   last_reconciled: string | null;
   tombstone: 0 | 1;
   account_group_id: AccountGroupEntity['id'] | null;
+  account_kind?: AccountKind | null;
 
   // Sync fields
   account_id: string | null;

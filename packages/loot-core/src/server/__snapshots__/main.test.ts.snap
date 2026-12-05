@@ -10,9 +10,11 @@ exports[`Accounts > Transfers are properly updated 1`] = `
     "date": 20170101,
     "description": "transfer-two",
     "error": null,
+    "fee": null,
     "financial_id": null,
     "id": "test-transfer",
     "imported_description": null,
+    "investment_action": null,
     "isChild": 0,
     "isParent": 0,
     "location": null,
@@ -22,11 +24,14 @@ exports[`Accounts > Transfers are properly updated 1`] = `
     "raw_synced_data": null,
     "reconciled": 0,
     "schedule": null,
+    "security_id": null,
     "sort_order": 123456789,
     "starting_balance_flag": 0,
     "tombstone": 0,
     "transferred_id": "id2",
     "type": null,
+    "unit_price": null,
+    "units": null,
   },
   {
     "acct": "two",
@@ -36,9 +41,11 @@ exports[`Accounts > Transfers are properly updated 1`] = `
     "date": 20170101,
     "description": "transfer-one",
     "error": null,
+    "fee": null,
     "financial_id": null,
     "id": "id2",
     "imported_description": null,
+    "investment_action": null,
     "isChild": 0,
     "isParent": 0,
     "location": null,
@@ -48,11 +55,14 @@ exports[`Accounts > Transfers are properly updated 1`] = `
     "raw_synced_data": null,
     "reconciled": 0,
     "schedule": null,
+    "security_id": null,
     "sort_order": 123456789,
     "starting_balance_flag": 0,
     "tombstone": 0,
     "transferred_id": "test-transfer",
     "type": null,
+    "unit_price": null,
+    "units": null,
   },
 ]
 `;
@@ -72,14 +82,14 @@ exports[`Accounts > Transfers are properly updated 2`] = `
 +     "date": 20170103,
 +     "description": "transfer-three",
       "error": null,
+      "fee": null,
       "financial_id": null,
       "id": "test-transfer",
       "imported_description": null,
-      "isChild": 0,
-@@ -24,11 +24,11 @@
-      "tombstone": 0,
-      "transferred_id": "id2",
+@@ -29,11 +29,11 @@
       "type": null,
+      "unit_price": null,
+      "units": null,
     },
     Object {
 -     "acct": "two",
@@ -95,10 +105,10 @@ exports[`Accounts > Transfers are properly updated 3`] = `
 "- First value
 + Second value
 
-@@ -19,12 +19,12 @@
-      "raw_synced_data": null,
+@@ -22,12 +22,12 @@
       "reconciled": 0,
       "schedule": null,
+      "security_id": null,
       "sort_order": 123456789,
       "starting_balance_flag": 0,
 -     "tombstone": 0,
@@ -106,22 +116,23 @@ exports[`Accounts > Transfers are properly updated 3`] = `
 +     "tombstone": 1,
 +     "transferred_id": null,
       "type": null,
+      "unit_price": null,
+      "units": null,
     },
     Object {
-      "acct": "three",
-      "amount": -5000,
-@@ -45,10 +45,10 @@
-      "raw_synced_data": null,
+@@ -53,11 +53,11 @@
       "reconciled": 0,
       "schedule": null,
+      "security_id": null,
       "sort_order": 123456789,
       "starting_balance_flag": 0,
 -     "tombstone": 0,
 +     "tombstone": 1,
       "transferred_id": "test-transfer",
       "type": null,
-    },
-  ]"
+      "unit_price": null,
+      "units": null,
+    },"
 `;
 
 exports[`Budget > budget updates when changing a category 1`] = `

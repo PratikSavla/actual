@@ -9,9 +9,11 @@ exports[`Transfer > split transfers are retained on child transactions 1`] = `
     "cleared": 1,
     "date": 20170101,
     "error": null,
+    "fee": null,
     "id": "id5",
     "imported_id": null,
     "imported_payee": null,
+    "investment_action": null,
     "is_child": 0,
     "is_parent": 0,
     "notes": null,
@@ -21,10 +23,13 @@ exports[`Transfer > split transfers are retained on child transactions 1`] = `
     "raw_synced_data": null,
     "reconciled": 0,
     "schedule": null,
+    "security_id": null,
     "sort_order": 123456789,
     "starting_balance_flag": 0,
     "tombstone": 0,
     "transfer_id": "id6",
+    "unit_price": null,
+    "units": null,
   },
   {
     "account": "two",
@@ -33,9 +38,11 @@ exports[`Transfer > split transfers are retained on child transactions 1`] = `
     "cleared": 0,
     "date": 20170101,
     "error": null,
+    "fee": null,
     "id": "id6",
     "imported_id": null,
     "imported_payee": null,
+    "investment_action": null,
     "is_child": 0,
     "is_parent": 0,
     "notes": null,
@@ -45,10 +52,13 @@ exports[`Transfer > split transfers are retained on child transactions 1`] = `
     "raw_synced_data": null,
     "reconciled": 0,
     "schedule": null,
+    "security_id": null,
     "sort_order": 123456789,
     "starting_balance_flag": 0,
     "tombstone": 0,
     "transfer_id": "id5",
+    "unit_price": null,
+    "units": null,
   },
 ]
 `;
@@ -57,11 +67,11 @@ exports[`Transfer > split transfers are retained on child transactions 2`] = `
 "- First value
 + Second value
 
-@@ -8,11 +8,11 @@
-      "error": null,
+@@ -10,11 +10,11 @@
       "id": "id5",
       "imported_id": null,
       "imported_payee": null,
+      "investment_action": null,
       "is_child": 0,
 -     "is_parent": 0,
 +     "is_parent": 1,
@@ -76,10 +86,10 @@ exports[`Transfer > split transfers are retained on child transactions 3`] = `
 "- First value
 + Second value
 
-@@ -22,10 +22,58 @@
-      "starting_balance_flag": 0,
-      "tombstone": 0,
+@@ -27,10 +27,68 @@
       "transfer_id": "id6",
+      "unit_price": null,
+      "units": null,
     },
     Object {
 +     "account": "one",
@@ -88,9 +98,11 @@ exports[`Transfer > split transfers are retained on child transactions 3`] = `
 +     "cleared": 1,
 +     "date": 20170101,
 +     "error": null,
++     "fee": null,
 +     "id": "id7",
 +     "imported_id": null,
 +     "imported_payee": null,
++     "investment_action": null,
 +     "is_child": 1,
 +     "is_parent": 0,
 +     "notes": null,
@@ -100,10 +112,13 @@ exports[`Transfer > split transfers are retained on child transactions 3`] = `
 +     "raw_synced_data": null,
 +     "reconciled": 0,
 +     "schedule": null,
++     "security_id": null,
 +     "sort_order": 123456789,
 +     "starting_balance_flag": 0,
 +     "tombstone": 0,
 +     "transfer_id": "id8",
++     "unit_price": null,
++     "units": null,
 +   },
 +   Object {
 +     "account": "one",
@@ -112,9 +127,11 @@ exports[`Transfer > split transfers are retained on child transactions 3`] = `
 +     "cleared": 0,
 +     "date": 20170101,
 +     "error": null,
++     "fee": null,
 +     "id": "id8",
 +     "imported_id": null,
 +     "imported_payee": null,
++     "investment_action": null,
 +     "is_child": 0,
 +     "is_parent": 0,
 +     "notes": null,
@@ -124,10 +141,13 @@ exports[`Transfer > split transfers are retained on child transactions 3`] = `
 +     "raw_synced_data": null,
 +     "reconciled": 0,
 +     "schedule": null,
++     "security_id": null,
 +     "sort_order": 123456789,
 +     "starting_balance_flag": 0,
 +     "tombstone": 0,
 +     "transfer_id": "id7",
++     "unit_price": null,
++     "units": null,
 +   },
 +   Object {
       "account": "two",
@@ -146,9 +166,11 @@ exports[`Transfer > transfers are properly de-categorized 1`] = `
     "cleared": 1,
     "date": 20170101,
     "error": null,
+    "fee": null,
     "id": "id6",
     "imported_id": null,
     "imported_payee": null,
+    "investment_action": null,
     "is_child": 0,
     "is_parent": 0,
     "notes": null,
@@ -158,10 +180,13 @@ exports[`Transfer > transfers are properly de-categorized 1`] = `
     "raw_synced_data": null,
     "reconciled": 0,
     "schedule": null,
+    "security_id": null,
     "sort_order": 123456789,
     "starting_balance_flag": 0,
     "tombstone": 0,
     "transfer_id": null,
+    "unit_price": null,
+    "units": null,
   },
 ]
 `;
@@ -170,27 +195,27 @@ exports[`Transfer > transfers are properly de-categorized 2`] = `
 "- First value
 + Second value
 
-@@ -9,18 +9,42 @@
-      "id": "id6",
+@@ -11,21 +11,50 @@
       "imported_id": null,
       "imported_payee": null,
+      "investment_action": null,
       "is_child": 0,
       "is_parent": 0,
 -     "notes": null,
 +     "notes": "hi",
-      "parent_id": null,
--     "payee": "id5",
--     "payee_name": "Non-transfer",
++     "parent_id": null,
 +     "payee": "id4",
 +     "payee_name": "",
-      "raw_synced_data": null,
-      "reconciled": 0,
-      "schedule": null,
-      "sort_order": 123456789,
-      "starting_balance_flag": 0,
-      "tombstone": 0,
--     "transfer_id": null,
++     "raw_synced_data": null,
++     "reconciled": 0,
++     "schedule": null,
++     "security_id": null,
++     "sort_order": 123456789,
++     "starting_balance_flag": 0,
++     "tombstone": 0,
 +     "transfer_id": "id7",
++     "unit_price": null,
++     "units": null,
 +   },
 +   Object {
 +     "account": "three",
@@ -199,22 +224,30 @@ exports[`Transfer > transfers are properly de-categorized 2`] = `
 +     "cleared": 0,
 +     "date": 20170101,
 +     "error": null,
++     "fee": null,
 +     "id": "id7",
 +     "imported_id": null,
 +     "imported_payee": null,
++     "investment_action": null,
 +     "is_child": 0,
 +     "is_parent": 0,
 +     "notes": "hi",
-+     "parent_id": null,
+      "parent_id": null,
+-     "payee": "id5",
+-     "payee_name": "Non-transfer",
 +     "payee": "id2",
 +     "payee_name": "",
-+     "raw_synced_data": null,
-+     "reconciled": 0,
-+     "schedule": null,
-+     "sort_order": 123456789,
-+     "starting_balance_flag": 0,
-+     "tombstone": 0,
+      "raw_synced_data": null,
+      "reconciled": 0,
+      "schedule": null,
+      "security_id": null,
+      "sort_order": 123456789,
+      "starting_balance_flag": 0,
+      "tombstone": 0,
+-     "transfer_id": null,
 +     "transfer_id": "id6",
+      "unit_price": null,
+      "units": null,
     },
   ]"
 `;
@@ -223,7 +256,7 @@ exports[`Transfer > transfers are properly de-categorized 3`] = `
 "- First value
 + Second value
 
-@@ -1,32 +1,32 @@
+@@ -1,10 +1,10 @@
   Array [
     Object {
       "account": "one",
@@ -233,9 +266,10 @@ exports[`Transfer > transfers are properly de-categorized 3`] = `
       "cleared": 1,
       "date": 20170101,
       "error": null,
+      "fee": null,
       "id": "id6",
-      "imported_id": null,
-      "imported_payee": null,
+@@ -13,11 +13,11 @@
+      "investment_action": null,
       "is_child": 0,
       "is_parent": 0,
       "notes": "hi",
@@ -246,10 +280,11 @@ exports[`Transfer > transfers are properly de-categorized 3`] = `
       "raw_synced_data": null,
       "reconciled": 0,
       "schedule": null,
-      "sort_order": 123456789,
-      "starting_balance_flag": 0,
-      "tombstone": 0,
+      "security_id": null,
+@@ -27,11 +27,11 @@
       "transfer_id": "id7",
+      "unit_price": null,
+      "units": null,
     },
     Object {
 -     "account": "three",
@@ -270,9 +305,11 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 1`] = `
     "cleared": 1,
     "date": 20170101,
     "error": null,
+    "fee": null,
     "id": "id6",
     "imported_id": null,
     "imported_payee": null,
+    "investment_action": null,
     "is_child": 0,
     "is_parent": 0,
     "notes": null,
@@ -282,10 +319,13 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 1`] = `
     "raw_synced_data": null,
     "reconciled": 0,
     "schedule": null,
+    "security_id": null,
     "sort_order": 123456789,
     "starting_balance_flag": 0,
     "tombstone": 0,
     "transfer_id": null,
+    "unit_price": null,
+    "units": null,
   },
 ]
 `;
@@ -294,11 +334,11 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 2`] = `
 "- First value
 + Second value
 
-@@ -21,6 +21,54 @@
-      "sort_order": 123456789,
-      "starting_balance_flag": 0,
+@@ -26,6 +26,64 @@
       "tombstone": 0,
       "transfer_id": null,
+      "unit_price": null,
+      "units": null,
     },
 +   Object {
 +     "account": "one",
@@ -307,9 +347,11 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 2`] = `
 +     "cleared": 1,
 +     "date": 20170101,
 +     "error": null,
++     "fee": null,
 +     "id": "id7",
 +     "imported_id": null,
 +     "imported_payee": null,
++     "investment_action": null,
 +     "is_child": 0,
 +     "is_parent": 0,
 +     "notes": null,
@@ -319,10 +361,13 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 2`] = `
 +     "raw_synced_data": null,
 +     "reconciled": 0,
 +     "schedule": null,
++     "security_id": null,
 +     "sort_order": 123456789,
 +     "starting_balance_flag": 0,
 +     "tombstone": 0,
 +     "transfer_id": "id8",
++     "unit_price": null,
++     "units": null,
 +   },
 +   Object {
 +     "account": "two",
@@ -331,9 +376,11 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 2`] = `
 +     "cleared": 0,
 +     "date": 20170101,
 +     "error": null,
++     "fee": null,
 +     "id": "id8",
 +     "imported_id": null,
 +     "imported_payee": null,
++     "investment_action": null,
 +     "is_child": 0,
 +     "is_parent": 0,
 +     "notes": null,
@@ -343,10 +390,13 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 2`] = `
 +     "raw_synced_data": null,
 +     "reconciled": 0,
 +     "schedule": null,
++     "security_id": null,
 +     "sort_order": 123456789,
 +     "starting_balance_flag": 0,
 +     "tombstone": 0,
 +     "transfer_id": "id7",
++     "unit_price": null,
++     "units": null,
 +   },
   ]"
 `;
@@ -355,7 +405,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 3`] = `
 "- First value
 + Second value
 
-@@ -2,52 +2,52 @@
+@@ -2,31 +2,31 @@
     Object {
       "account": "one",
       "amount": 5000,
@@ -364,10 +414,12 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 3`] = `
 -     "date": 20170101,
 +     "date": 20170105,
       "error": null,
+      "fee": null,
 -     "id": "id6",
 +     "id": "id7",
       "imported_id": null,
       "imported_payee": null,
+      "investment_action": null,
       "is_child": 0,
       "is_parent": 0,
 -     "notes": null,
@@ -380,23 +432,28 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 3`] = `
       "raw_synced_data": null,
       "reconciled": 0,
       "schedule": null,
+      "security_id": null,
       "sort_order": 123456789,
       "starting_balance_flag": 0,
       "tombstone": 0,
 -     "transfer_id": null,
 +     "transfer_id": "id8",
+      "unit_price": null,
+      "units": null,
     },
     Object {
       "account": "one",
-      "amount": 5000,
+@@ -34,28 +34,28 @@
       "category": null,
       "cleared": 1,
       "date": 20170101,
       "error": null,
+      "fee": null,
 -     "id": "id7",
 +     "id": "id6",
       "imported_id": null,
       "imported_payee": null,
+      "investment_action": null,
       "is_child": 0,
       "is_parent": 0,
       "notes": null,
@@ -408,20 +465,21 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 3`] = `
       "raw_synced_data": null,
       "reconciled": 0,
       "schedule": null,
+      "security_id": null,
       "sort_order": 123456789,
       "starting_balance_flag": 0,
       "tombstone": 0,
 -     "transfer_id": "id8",
 +     "transfer_id": null,
+      "unit_price": null,
+      "units": null,
     },
     Object {
       "account": "two",
-      "amount": -5000,
-      "category": null,
-@@ -57,11 +57,11 @@
-      "id": "id8",
+@@ -69,11 +69,11 @@
       "imported_id": null,
       "imported_payee": null,
+      "investment_action": null,
       "is_child": 0,
       "is_parent": 0,
 -     "notes": null,
@@ -437,8 +495,8 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 4`] = `
 "- First value
 + Second value
 
-@@ -11,11 +11,11 @@
-      "imported_payee": null,
+@@ -13,11 +13,11 @@
+      "investment_action": null,
       "is_child": 0,
       "is_parent": 0,
       "notes": "This is a note",
@@ -449,11 +507,11 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 4`] = `
       "raw_synced_data": null,
       "reconciled": 0,
       "schedule": null,
-      "sort_order": 123456789,
-@@ -46,11 +46,11 @@
-      "starting_balance_flag": 0,
-      "tombstone": 0,
+      "security_id": null,
+@@ -56,11 +56,11 @@
       "transfer_id": null,
+      "unit_price": null,
+      "units": null,
     },
     Object {
 -     "account": "two",
@@ -469,8 +527,8 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 5`] = `
 "- First value
 + Second value
 
-@@ -11,19 +11,19 @@
-      "imported_payee": null,
+@@ -13,20 +13,20 @@
+      "investment_action": null,
       "is_child": 0,
       "is_parent": 0,
       "notes": "This is a note",
@@ -482,22 +540,25 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 5`] = `
       "raw_synced_data": null,
       "reconciled": 0,
       "schedule": null,
+      "security_id": null,
       "sort_order": 123456789,
       "starting_balance_flag": 0,
       "tombstone": 0,
 -     "transfer_id": "id8",
 +     "transfer_id": null,
+      "unit_price": null,
+      "units": null,
     },
     Object {
       "account": "one",
-      "amount": 5000,
-      "category": null,
-@@ -44,31 +44,7 @@
-      "schedule": null,
+@@ -52,38 +52,9 @@
+      "security_id": null,
       "sort_order": 123456789,
       "starting_balance_flag": 0,
       "tombstone": 0,
       "transfer_id": null,
+-     "unit_price": null,
+-     "units": null,
 -   },
 -   Object {
 -     "account": "three",
@@ -506,9 +567,11 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 5`] = `
 -     "cleared": 0,
 -     "date": 20170101,
 -     "error": null,
+-     "fee": null,
 -     "id": "id8",
 -     "imported_id": null,
 -     "imported_payee": null,
+-     "investment_action": null,
 -     "is_child": 0,
 -     "is_parent": 0,
 -     "notes": "This is a note",
@@ -518,10 +581,13 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 5`] = `
 -     "raw_synced_data": null,
 -     "reconciled": 0,
 -     "schedule": null,
+-     "security_id": null,
 -     "sort_order": 123456789,
 -     "starting_balance_flag": 0,
 -     "tombstone": 0,
 -     "transfer_id": "id7",
+      "unit_price": null,
+      "units": null,
     },
   ]"
 `;
@@ -530,8 +596,8 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 6`] = `
 "- First value
 + Second value
 
-@@ -11,19 +11,43 @@
-      "imported_payee": null,
+@@ -13,20 +13,49 @@
+      "investment_action": null,
       "is_child": 0,
       "is_parent": 0,
       "notes": "This is a note",
@@ -540,14 +606,16 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 6`] = `
 -     "payee_name": "Not transferred anymore",
 +     "payee": "id3",
 +     "payee_name": "",
-      "raw_synced_data": null,
-      "reconciled": 0,
-      "schedule": null,
-      "sort_order": 123456789,
-      "starting_balance_flag": 0,
-      "tombstone": 0,
--     "transfer_id": null,
++     "raw_synced_data": null,
++     "reconciled": 0,
++     "schedule": null,
++     "security_id": null,
++     "sort_order": 123456789,
++     "starting_balance_flag": 0,
++     "tombstone": 0,
 +     "transfer_id": "id10",
++     "unit_price": null,
++     "units": null,
 +   },
 +   Object {
 +     "account": "two",
@@ -556,34 +624,38 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 6`] = `
 +     "cleared": 0,
 +     "date": 20170105,
 +     "error": null,
++     "fee": null,
 +     "id": "id10",
 +     "imported_id": null,
 +     "imported_payee": null,
++     "investment_action": null,
 +     "is_child": 0,
 +     "is_parent": 0,
 +     "notes": "This is a note",
 +     "parent_id": null,
 +     "payee": "id2",
 +     "payee_name": "",
-+     "raw_synced_data": null,
-+     "reconciled": 0,
-+     "schedule": null,
-+     "sort_order": 123456789,
-+     "starting_balance_flag": 0,
-+     "tombstone": 0,
+      "raw_synced_data": null,
+      "reconciled": 0,
+      "schedule": null,
+      "security_id": null,
+      "sort_order": 123456789,
+      "starting_balance_flag": 0,
+      "tombstone": 0,
+-     "transfer_id": null,
 +     "transfer_id": "id7",
+      "unit_price": null,
+      "units": null,
     },
     Object {
-      "account": "one",
-      "amount": 5000,
-      "category": null,"
+      "account": "one","
 `;
 
 exports[`Transfer > transfers are properly inserted/updated/deleted 7`] = `
 "- First value
 + Second value
 
-@@ -2,58 +2,10 @@
+@@ -2,68 +2,10 @@
     Object {
       "account": "one",
       "amount": 5000,
@@ -591,9 +663,11 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 7`] = `
       "cleared": 1,
 -     "date": 20170105,
 -     "error": null,
+-     "fee": null,
 -     "id": "id7",
 -     "imported_id": null,
 -     "imported_payee": null,
+-     "investment_action": null,
 -     "is_child": 0,
 -     "is_parent": 0,
 -     "notes": "This is a note",
@@ -603,10 +677,13 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 7`] = `
 -     "raw_synced_data": null,
 -     "reconciled": 0,
 -     "schedule": null,
+-     "security_id": null,
 -     "sort_order": 123456789,
 -     "starting_balance_flag": 0,
 -     "tombstone": 0,
 -     "transfer_id": "id10",
+-     "unit_price": null,
+-     "units": null,
 -   },
 -   Object {
 -     "account": "two",
@@ -615,9 +692,11 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 7`] = `
 -     "cleared": 0,
 -     "date": 20170105,
 -     "error": null,
+-     "fee": null,
 -     "id": "id10",
 -     "imported_id": null,
 -     "imported_payee": null,
+-     "investment_action": null,
 -     "is_child": 0,
 -     "is_parent": 0,
 -     "notes": "This is a note",
@@ -627,10 +706,13 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 7`] = `
 -     "raw_synced_data": null,
 -     "reconciled": 0,
 -     "schedule": null,
+-     "security_id": null,
 -     "sort_order": 123456789,
 -     "starting_balance_flag": 0,
 -     "tombstone": 0,
 -     "transfer_id": "id7",
+-     "unit_price": null,
+-     "units": null,
 -   },
 -   Object {
 -     "account": "one",
@@ -639,7 +721,7 @@ exports[`Transfer > transfers are properly inserted/updated/deleted 7`] = `
 -     "cleared": 1,
       "date": 20170101,
       "error": null,
+      "fee": null,
       "id": "id6",
-      "imported_id": null,
-      "imported_payee": null,"
+      "imported_id": null,"
 `;

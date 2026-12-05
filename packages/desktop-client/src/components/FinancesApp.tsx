@@ -13,6 +13,8 @@ import { getLatestAppVersion, sync } from '#app/appSlice';
 import { ProtectedRoute } from '#auth/ProtectedRoute';
 import { Permissions } from '#auth/types';
 import { useAutomaticBankSync } from '#hooks/useAutomaticBankSync';
+import { useAutomaticPriceUpdate } from '#hooks/useAutomaticPriceUpdate';
+import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useGlobalPref } from '#hooks/useGlobalPref';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useMetaThemeColor } from '#hooks/useMetaThemeColor';
@@ -119,6 +121,8 @@ export function FinancesApp() {
   const multiuserEnabled = useMultiuserEnabled();
 
   useAutomaticBankSync();
+  useAutomaticPriceUpdate();
+  const isInvestmentTrackingEnabled = useFeatureFlag('investmentTracking');
   useNewsNotification();
 
   const init = useEffectEvent(() => {
@@ -500,6 +504,22 @@ export function FinancesApp() {
                         element={<ExperimentalSettings />}
                       />
                     </Route>
+
+                    {isInvestmentTrackingEnabled && (
+                      <Route
+                        path="/securities"
+                        element={
+                          <NarrowNotSupported>
+                            <ErrorBoundary
+                              FallbackComponent={FeatureErrorFallback}
+                              resetKeys={[location.pathname]}
+                            >
+                              <WideComponent name="Securities" />
+                            </ErrorBoundary>
+                          </NarrowNotSupported>
+                        }
+                      />
+                    )}
 
                     <Route
                       path="/gocardless/link"

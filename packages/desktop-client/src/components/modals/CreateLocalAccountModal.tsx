@@ -47,6 +47,8 @@ export function CreateLocalAccountModal() {
   const { data: accounts = [] } = useAccounts();
   const [name, setName] = useState('');
   const [offbudget, setOffbudget] = useState(false);
+  const [isInvestment, setIsInvestment] = useState(false);
+  const isInvestmentTrackingEnabled = useFeatureFlag('investmentTracking');
   const [balance, setBalance] = useState('0');
   const { isNarrowWidth } = useResponsive();
   const isCalculatorEnabled =
@@ -82,7 +84,8 @@ export function CreateLocalAccountModal() {
         {
           name,
           balance: toRelaxedNumber(balance),
-          offBudget: offbudget,
+          offBudget: offbudget || isInvestment,
+          accountKind: isInvestment ? 'investment' : null,
         },
         {
           onSuccess: id => {
@@ -177,7 +180,8 @@ export function CreateLocalAccountModal() {
                     <Checkbox
                       id="offbudget"
                       name="offbudget"
-                      checked={offbudget}
+                      checked={offbudget || isInvestment}
+                      disabled={isInvestment}
                       onChange={() => setOffbudget(!offbudget)}
                     />
                     <label
@@ -218,6 +222,44 @@ export function CreateLocalAccountModal() {
                       </Trans>
                     </Text>
                   </div>
+                  {isInvestmentTrackingEnabled && (
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'flex-end',
+                        marginTop: 10,
+                      }}
+                    >
+                      <Checkbox
+                        id="investment"
+                        name="investment"
+                        checked={isInvestment}
+                        onChange={() => setIsInvestment(!isInvestment)}
+                      />
+                      <label
+                        htmlFor="investment"
+                        style={{ userSelect: 'none', verticalAlign: 'center' }}
+                      >
+                        <Trans>Investment account</Trans>
+                      </label>
+                    </View>
+                  )}
+                  {isInvestmentTrackingEnabled && isInvestment && (
+                    <Text
+                      style={{
+                        display: 'block',
+                        textAlign: 'right',
+                        fontSize: '0.7em',
+                        color: theme.pageTextLight,
+                        marginTop: 3,
+                      }}
+                    >
+                      <Trans>
+                        Holds securities. The balance follows their market
+                        value; the starting balance is cash.
+                      </Trans>
+                    </Text>
+                  )}
                 </View>
               </View>
 

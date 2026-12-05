@@ -251,6 +251,9 @@ export function ExperimentalFeatures() {
       >
         <Trans>Monte Carlo Analysis Report</Trans>
       </FeatureToggle>
+      <FeatureToggle flag="investmentTracking">
+        <Trans>Investment tracking (securities, prices and holdings)</Trans>
+      </FeatureToggle>
       {isNativeMobileApp && (
         <FeatureToggle flag="nativeAppFeatures">
           <Trans>Native app features (app lock)</Trans>

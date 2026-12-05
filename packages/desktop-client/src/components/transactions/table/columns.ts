@@ -8,6 +8,11 @@ export const TRANSACTION_TABLE_COLUMN_IDS = [
   'notes',
   'group',
   'category',
+  'investmentAction',
+  'security',
+  'units',
+  'unitPrice',
+  'fee',
   'payment',
   'deposit',
   'balance',
@@ -16,6 +21,23 @@ export const TRANSACTION_TABLE_COLUMN_IDS = [
 
 export type TransactionTableColumnId =
   (typeof TRANSACTION_TABLE_COLUMN_IDS)[number];
+
+// Columns shown only in investment accounts
+export const INVESTMENT_COLUMN_IDS = [
+  'investmentAction',
+  'security',
+  'units',
+  'unitPrice',
+  'fee',
+] as const satisfies readonly TransactionTableColumnId[];
+
+export type InvestmentColumnId = (typeof INVESTMENT_COLUMN_IDS)[number];
+
+export function isInvestmentColumn(
+  id: TransactionTableColumnId,
+): id is InvestmentColumnId {
+  return INVESTMENT_COLUMN_IDS.some(investmentId => investmentId === id);
+}
 
 export type TransactionTableColumn = {
   id: TransactionTableColumnId;
@@ -44,7 +66,7 @@ export function isTransactionTableColumnDisplayOnly(
 export function isTransactionTableColumnAvailableInChildRows(
   id: TransactionTableColumnId,
 ): boolean {
-  return id !== 'date' && id !== 'account';
+  return id !== 'date' && id !== 'account' && !isInvestmentColumn(id);
 }
 
 // User-facing column names, shared by the column manager modal and the
@@ -62,6 +84,11 @@ export function useTransactionTableColumnLabels(): Record<
     notes: t('Notes'),
     group: t('Category group'),
     category: t('Category'),
+    investmentAction: t('Action'),
+    security: t('Security'),
+    units: t('Units'),
+    unitPrice: t('Price'),
+    fee: t('Fee'),
     payment: t('Payment'),
     deposit: t('Deposit'),
     balance: t('Running balance'),

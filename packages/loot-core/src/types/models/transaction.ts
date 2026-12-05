@@ -4,6 +4,7 @@ import type { AccountEntity } from './account';
 import type { CategoryEntity } from './category';
 import type { PayeeEntity } from './payee';
 import type { ScheduleEntity } from './schedule';
+import type { InvestmentAction, SecurityEntity } from './security';
 
 export type TransactionEntity = {
   id: string;
@@ -35,5 +36,10 @@ export type TransactionEntity = {
     difference: number;
   } | null;
   raw_synced_data?: string | undefined;
+  security_id?: SecurityEntity['id'] | null;
+  investment_action?: InvestmentAction | null;
+  units?: number | null;
+  unit_price?: number | null;
+  fee?: IntegerAmount | null;
   _ruleErrors?: string[];
 };

@@ -16,6 +16,7 @@ import { View } from '@actual-app/components/view';
 import { listen, send } from '@actual-app/core/platform/client/connection';
 import * as undo from '@actual-app/core/platform/client/undo';
 import type { UndoState } from '@actual-app/core/server/undo';
+import { isRevaluation } from '@actual-app/core/shared/investments';
 import { q } from '@actual-app/core/shared/query';
 import type { Query } from '@actual-app/core/shared/query';
 import {
@@ -49,6 +50,7 @@ import { markAccountRead } from '#accounts/accountsSlice';
 import * as reconciliation from '#accounts/reconciliation';
 import { FeatureErrorFallback } from '#components/FeatureErrorFallback';
 import type { SavedFilter } from '#components/filters/SavedFilterMenuButton';
+import { isInvestmentColumn } from '#components/transactions/table/columns';
 import type {
   TransactionTableColumn,
   TransactionTableColumnId,
@@ -60,6 +62,7 @@ import { useAccounts } from '#hooks/useAccounts';
 import { SchedulesProvider } from '#hooks/useCachedSchedules';
 import { useCategories } from '#hooks/useCategories';
 import { useDateFormat } from '#hooks/useDateFormat';
+import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useFormat } from '#hooks/useFormat';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { usePayees } from '#hooks/usePayees';
@@ -96,6 +99,7 @@ import { updateNewTransactions } from '#transactions/transactionsSlice';
 
 import { AccountEmptyMessage } from './AccountEmptyMessage';
 import { AccountHeader } from './Header';
+import { InvestmentHoldings } from './InvestmentHoldings';
 
 type ConditionEntity = Partial<RuleConditionEntity> | TransactionFilterEntity;
 
@@ -230,6 +234,7 @@ type AccountInternalProps = {
   showReconciled: boolean;
   setShowReconciled: (newValue: boolean) => void;
   showGroup: boolean;
+  isInvestmentTrackingEnabled: boolean;
   showExtraBalances?: boolean;
   setShowExtraBalances: (newValue: boolean) => void;
   transactionColumns: TransactionTableColumn[];
@@ -994,6 +999,13 @@ class AccountInternal extends PureComponent<
     }
   };
 
+  isInvestmentAccount = () => {
+    const account = this.props.accounts.find(
+      a => a.id === this.props.accountId,
+    );
+    return account?.account_kind === 'investment';
+  };
+
   showAccountColumn = () => {
     const accountId = this.props.accountId;
     return !accountId || SPECIAL_VIEW_IDS.includes(accountId);
@@ -1004,7 +1016,8 @@ class AccountInternal extends PureComponent<
       .filter(
         column =>
           (column.id !== 'account' || this.showAccountColumn()) &&
-          (column.id !== 'balance' || this.canCalculateBalance()),
+          (column.id !== 'balance' || this.canCalculateBalance()) &&
+          (!isInvestmentColumn(column.id) || this.isInvestmentAccount()),
       )
       .map(column => {
         // Balance and cleared visibility can be temporarily overridden in
@@ -1926,7 +1939,7 @@ class AccountInternal extends PureComponent<
         const children = transactions.filter(t => t.parent_id === item.id);
         return children.every(t => selectAllFilter(t));
       }
-      return !item._unmatched;
+      return !item._unmatched && !isRevaluation(item);
     };
 
     return (
@@ -2014,6 +2027,11 @@ class AccountInternal extends PureComponent<
                 onMakeAsNonSplitTransactions={this.onMakeAsNonSplitTransactions}
                 onMergeTransactions={this.onMergeTransactions}
               />
+
+              {this.props.isInvestmentTrackingEnabled &&
+                account?.account_kind === 'investment' && (
+                  <InvestmentHoldings accountId={account.id} />
+                )}
 
               <View style={{ flex: 1 }}>
                 <TransactionList
@@ -2161,6 +2179,7 @@ export function Account() {
   const currencySymbol = useFormat().currency.symbol;
   const [hideFraction] = useSyncedPref('hideFraction');
   const [expandSplits] = useLocalPref('expand-splits');
+  const isInvestmentTrackingEnabled = useFeatureFlag('investmentTracking');
   const [showNetWorthChart, setShowNetWorthChart] = useSyncedPref(
     `show-account-${params.id}-net-worth-chart`,
   );
@@ -2229,6 +2248,7 @@ export function Account() {
             showReconciled={String(hideReconciled) !== 'true'}
             setShowReconciled={val => setHideReconciled(String(!val))}
             showGroup={showGroup}
+            isInvestmentTrackingEnabled={isInvestmentTrackingEnabled}
             showExtraBalances={String(showExtraBalances) === 'true'}
             setShowExtraBalances={extraBalances =>
               setShowExtraBalances(String(extraBalances))

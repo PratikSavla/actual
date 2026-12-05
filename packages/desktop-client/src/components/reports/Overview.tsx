@@ -66,6 +66,7 @@ import { MarkdownCard } from './reports/MarkdownCard';
 import { MissingReportCard } from './reports/MissingReportCard';
 import { MonteCarloCard } from './reports/monte-carlo/MonteCarloCard';
 import { NetWorthCard } from './reports/NetWorthCard';
+import { PortfolioValueCard } from './reports/portfolio/PortfolioValueCard';
 import { SankeyCard } from './reports/SankeyCard';
 import { SpendingCard } from './reports/SpendingCard';
 import { SummaryCard } from './reports/SummaryCard';
@@ -109,6 +110,7 @@ export function Overview({ dashboard }: OverviewProps) {
   const budgetAnalysisReportEnabled = useFeatureFlag('budgetAnalysisReport');
   const balanceForecastReportEnabled = useFeatureFlag('balanceForecastReport');
   const monteCarloReportEnabled = useFeatureFlag('monteCarloReport');
+  const investmentTrackingEnabled = useFeatureFlag('investmentTracking');
 
   const formulaMode = useFeatureFlag('formulaMode');
 
@@ -652,6 +654,14 @@ export function Overview({ dashboard }: OverviewProps) {
                                   },
                                 ]
                               : []),
+                            ...(investmentTrackingEnabled
+                              ? [
+                                  {
+                                    name: 'portfolio-value-card' as const,
+                                    text: t('Portfolio value'),
+                                  },
+                                ]
+                              : []),
                             {
                               name: 'markdown-card' as const,
                               text: t('Text widget'),
@@ -968,6 +978,16 @@ export function Overview({ dashboard }: OverviewProps) {
                         ) : widget.type === 'monte-carlo-card' &&
                           monteCarloReportEnabled ? (
                           <MonteCarloCard
+                            widgetId={item.i}
+                            isEditing={isEditing}
+                            meta={widget.meta}
+                            onMetaChange={newMeta =>
+                              onMetaChange(item, newMeta)
+                            }
+                          />
+                        ) : widget.type === 'portfolio-value-card' &&
+                          investmentTrackingEnabled ? (
+                          <PortfolioValueCard
                             widgetId={item.i}
                             isEditing={isEditing}
                             meta={widget.meta}

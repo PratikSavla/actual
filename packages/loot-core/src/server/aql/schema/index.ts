@@ -54,6 +54,11 @@ export const schema = {
     tombstone: f('boolean'),
     schedule: f('id', { ref: 'schedules' }),
     raw_synced_data: f('string'),
+    security_id: f('id', { ref: 'securities' }),
+    investment_action: f('string'),
+    units: f('float'),
+    unit_price: f('float'),
+    fee: f('integer'),
     // subtransactions is a special field added if the table has the
     // `splits: grouped` option
   },
@@ -79,6 +84,7 @@ export const schema = {
     last_sync: f('string'),
     bank_sync_status: f('string'),
     account_group_id: f('id', { ref: 'account_groups' }),
+    account_kind: f('string'),
   },
   account_groups: {
     id: f('id'),
@@ -217,6 +223,25 @@ export const schema = {
     meta: f('json'),
     tombstone: f('boolean'),
   },
+  securities: {
+    id: f('id'),
+    symbol: f('string', { required: true }),
+    name: f('string'),
+    exchange: f('string'),
+    quote_type: f('string'),
+    currency: f('string'),
+    provider: f('string', { default: 'manual' }),
+    provider_symbol: f('string'),
+    tombstone: f('boolean'),
+  },
+  security_prices: {
+    id: f('id'),
+    security_id: f('id', { ref: 'securities', required: true }),
+    date: f('date', { required: true }),
+    close: f('float', { required: true }),
+    source: f('string'),
+    tombstone: f('boolean'),
+  },
   payee_locations: {
     id: f('id'),
     payee_id: f('id', { ref: 'payees', required: true }),
@@ -297,6 +322,10 @@ export const schemaConfig: SchemaConfig = {
           return ['sort_order', 'name'];
         case 'account_groups':
           return ['sort_order', 'id'];
+        case 'securities':
+          return [{ $nocase: '$symbol' }, 'id'];
+        case 'security_prices':
+          return ['security_id', 'date', 'id'];
         case 'dashboard_pages':
           return ['sort_order', 'id'];
         case 'schedules':

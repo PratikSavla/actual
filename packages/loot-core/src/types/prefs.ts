@@ -11,6 +11,7 @@ export type FeatureFlag =
   | 'sankeyReport'
   | 'mobileCalculator'
   | 'monteCarloReport'
+  | 'investmentTracking'
   | 'nativeAppFeatures';
 
 /**
@@ -118,6 +119,9 @@ export type LocalPrefs = Partial<{
    * back-to-back sync attempts.
    */
   'bankSync.lastAutomaticRun': number;
+  'investments.holdingsCollapsed': boolean;
+  /** Day (YYYY-MM-DD) this device last downloaded security prices. */
+  'investments.lastPriceUpdate': string;
 }>;
 
 export type Theme = 'light' | 'dark' | 'auto' | 'midnight' | string;

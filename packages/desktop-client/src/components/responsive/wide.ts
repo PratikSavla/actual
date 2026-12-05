@@ -22,3 +22,5 @@ export { UserDirectoryPage } from '#components/admin/UserDirectory/UserDirectory
 // Account component is currently used for uncategorized transactions view.
 // Need to separate this to it's own component in the future.
 export { Account as Category } from '#components/accounts/Account';
+
+export { SecuritiesPage as Securities } from '#components/investments/SecuritiesPage';

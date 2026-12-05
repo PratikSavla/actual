@@ -47,6 +47,11 @@ import { theme } from '@actual-app/components/theme';
 import { Tooltip } from '@actual-app/components/tooltip';
 import { View } from '@actual-app/components/view';
 import { send } from '@actual-app/core/platform/client/connection';
+import {
+  amountForAction,
+  isRevaluation,
+  tradeAmount,
+} from '@actual-app/core/shared/investments';
 import { memoizeOne } from '@actual-app/core/shared/memoize';
 import * as monthUtils from '@actual-app/core/shared/months';
 import { q } from '@actual-app/core/shared/query';
@@ -66,6 +71,7 @@ import {
   amountToCurrency,
   currencyToAmount,
   integerToCurrency,
+  integerToCurrencyWithDecimal,
   titleFirst,
 } from '@actual-app/core/shared/util';
 import type { IntegerAmount } from '@actual-app/core/shared/util';
@@ -147,12 +153,17 @@ import {
 } from '#util/schedule-actions';
 
 import {
+  isInvestmentColumn,
   isTransactionTableColumnAvailableInChildRows,
   isTransactionTableColumnDisplayOnly,
   TRANSACTION_TABLE_COLUMN_IDS,
   useTransactionTableColumnLabels,
 } from './table/columns';
 import type { TransactionTableColumnId } from './table/columns';
+import {
+  INVESTMENT_COLUMN_WIDTHS,
+  InvestmentCell,
+} from './table/InvestmentCells';
 import {
   deserializeTransaction,
   isLastChild,
@@ -332,6 +343,36 @@ const TransactionHeader = memo(
         alignItems: 'center',
         tooltip: <ClearedColumnLegend />,
         sortDirection: 'asc',
+      },
+      investmentAction: {
+        value: columnLabels.investmentAction,
+        width: INVESTMENT_COLUMN_WIDTHS.investmentAction,
+        alignItems: 'flex',
+        marginLeft: -5,
+      },
+      security: {
+        value: columnLabels.security,
+        width: INVESTMENT_COLUMN_WIDTHS.security,
+        alignItems: 'flex',
+        marginLeft: -5,
+      },
+      units: {
+        value: columnLabels.units,
+        width: INVESTMENT_COLUMN_WIDTHS.units,
+        alignItems: 'flex-end',
+        marginRight: -5,
+      },
+      unitPrice: {
+        value: columnLabels.unitPrice,
+        width: INVESTMENT_COLUMN_WIDTHS.unitPrice,
+        alignItems: 'flex-end',
+        marginRight: -5,
+      },
+      fee: {
+        value: columnLabels.fee,
+        width: INVESTMENT_COLUMN_WIDTHS.fee,
+        alignItems: 'flex-end',
+        marginRight: -5,
       },
     };
 
@@ -1133,6 +1174,8 @@ const Transaction = memo(function Transaction({
     serializeTransaction(originalTransaction, showZeroInDeposit),
   );
   const isPreview = isPreviewId(transaction.id);
+  // Previews and generated revaluations can be looked at, not edited
+  const isLocked = isPreview || isRevaluation(transaction);
 
   if (
     originalTransaction !== prevTransaction ||
@@ -1278,6 +1321,35 @@ const Transaction = memo(function Transaction({
 
     if (name === 'account' && transaction.account !== value) {
       newTransaction.reconciled = false;
+    }
+
+    // Editing a trade's units, price, fee or action fills in its cash amount.
+    // A split parent's amount is the sum of its children, so it is left alone.
+    if (
+      !originalTransaction.is_parent &&
+      (name === 'units' ||
+        name === 'unit_price' ||
+        name === 'fee' ||
+        name === 'investment_action')
+    ) {
+      const derived =
+        tradeAmount(
+          newTransaction.investment_action,
+          newTransaction.units,
+          newTransaction.unit_price,
+          newTransaction.fee,
+        ) ??
+        (name === 'investment_action'
+          ? amountForAction(
+              newTransaction.investment_action,
+              originalTransaction.amount,
+            )
+          : null);
+      if (derived != null) {
+        const formatted = integerToCurrencyWithDecimal(Math.abs(derived));
+        newTransaction['debit'] = derived < 0 ? formatted : '';
+        newTransaction['credit'] = derived >= 0 ? formatted : '';
+      }
     }
 
     // Don't save a temporary value (a new payee) which will be
@@ -1593,7 +1665,7 @@ const Transaction = memo(function Transaction({
     ) : (
       <Cell width={20} />
     )
-  ) : (isPreview && isChild) || !showSelection ? (
+  ) : (isPreview && isChild) || !showSelection || isLocked ? (
     <Cell width={20} />
   ) : (
     <SelectCell
@@ -1627,6 +1699,21 @@ const Transaction = memo(function Transaction({
   );
 
   const renderColumnCell = (columnId: TransactionTableColumnId) => {
+    if (isInvestmentColumn(columnId)) {
+      return (
+        <InvestmentCell
+          key={columnId}
+          columnId={columnId}
+          transaction={transaction}
+          focusedField={focusedField}
+          isReadOnly={isLocked}
+          isChild={!!isChild}
+          valueStyle={valueStyle}
+          onEdit={name => onEdit(id, name)}
+          onUpdate={onUpdate}
+        />
+      );
+    }
     switch (columnId) {
       case 'date':
         return isChild ? (
@@ -1654,7 +1741,7 @@ const Transaction = memo(function Transaction({
               date ? formatDate(parseISO(date), dateFormat) : ''
             }
             onExpose={name => {
-              if (!isPreview) {
+              if (!isLocked) {
                 onEdit(id, name);
               }
             }}
@@ -1718,7 +1805,7 @@ const Transaction = memo(function Transaction({
             }}
             valueStyle={valueStyle}
             exposed={focusedField === 'account'}
-            onExpose={name => !isPreview && onEdit(id, name)}
+            onExpose={name => !isLocked && onEdit(id, name)}
             onUpdate={async value => {
               // Only ever allow non-null values
               if (value) {
@@ -1782,12 +1869,12 @@ const Transaction = memo(function Transaction({
             scheduleNote={isPreview ? schedule?.name : null}
             focused={focusedField === 'notes'}
             valueStyle={valueStyle}
-            isReadOnly={isPreview}
+            isReadOnly={isLocked}
             onClickTag={onNotesTagClick}
             onUpdate={value => {
               onUpdate('notes', value?.trim());
             }}
-            onExpose={name => !isPreview && onEdit(id, name)}
+            onExpose={name => !isLocked && onEdit(id, name)}
           />
         );
       case 'group':
@@ -1866,7 +1953,7 @@ const Transaction = memo(function Transaction({
                 },
               }}
               disabled={isTemporaryId(transaction.id)}
-              onEdit={() => !isPreview && onEdit(id, 'category')}
+              onEdit={() => !isLocked && onEdit(id, 'category')}
               onSelect={() => onToggleSplit(id)}
             >
               <View
@@ -1914,7 +2001,7 @@ const Transaction = memo(function Transaction({
             width="flex"
             exposed={focusedField === 'category'}
             focused={focusedField === 'category'}
-            onExpose={name => onEdit(id, name)}
+            onExpose={name => !isLocked && onEdit(id, name)}
             value={
               isOffBudget
                 ? t('Off budget')
@@ -1951,7 +2038,7 @@ const Transaction = memo(function Transaction({
                   : ''
             }
             exposed={focusedField === 'category'}
-            onExpose={name => !isPreview && onEdit(id, name)}
+            onExpose={name => !isLocked && onEdit(id, name)}
             valueStyle={
               !categoryId
                 ? {
@@ -2019,7 +2106,7 @@ const Transaction = memo(function Transaction({
             valueStyle={valueStyle}
             textAlign="right"
             title={debit}
-            onExpose={name => !isPreview && onEdit(id, name)}
+            onExpose={name => !isLocked && onEdit(id, name)}
             style={{
               ...(isParent && { fontStyle: 'italic' }),
               ...styles.tnum,
@@ -2054,7 +2141,7 @@ const Transaction = memo(function Transaction({
             valueStyle={valueStyle}
             textAlign="right"
             title={credit}
-            onExpose={name => !isPreview && onEdit(id, name)}
+            onExpose={name => !isLocked && onEdit(id, name)}
             style={{
               ...(isParent && { fontStyle: 'italic' }),
               ...styles.tnum,
@@ -3071,6 +3158,8 @@ export type TransactionTableProps = {
   showBalances: boolean;
   showReconciled: boolean;
   showCleared: boolean;
+  // Show the action/security/units/price/fee columns (investment accounts)
+  showInvestmentColumns?: boolean;
   showAccount: boolean;
   showCategory: boolean;
   showGroup?: boolean;
@@ -3158,10 +3247,14 @@ export const TransactionTable = forwardRef(
       showGroup,
       showBalances,
       showCleared,
+      showInvestmentColumns,
     } = props;
     const visibleColumns = useMemo(
       () =>
         (columnOrder ?? TRANSACTION_TABLE_COLUMN_IDS).filter(columnId => {
+          if (isInvestmentColumn(columnId)) {
+            return !!showInvestmentColumns;
+          }
           switch (columnId) {
             case 'account':
               return showAccount;
@@ -3184,6 +3277,7 @@ export const TransactionTable = forwardRef(
         showGroup,
         showBalances,
         showCleared,
+        showInvestmentColumns,
       ],
     );
     const [prevIsAdding, setPrevIsAdding] = useState(false);
@@ -3626,7 +3720,7 @@ export const TransactionTable = forwardRef(
           ]
         : fields;
 
-      if (item?.id && isPreviewId(item.id)) {
+      if ((item?.id && isPreviewId(item.id)) || (item && isRevaluation(item))) {
         fields = ['select'];
       }
       if (item?.id && isTemporaryId(item.id)) {

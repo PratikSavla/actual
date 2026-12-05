@@ -3,6 +3,7 @@ import { aqlQuery } from '#server/aql';
 import * as db from '#server/db';
 import { mutator } from '#server/mutators';
 import { undoable } from '#server/undo';
+import { isRevaluationId } from '#shared/investments';
 import { q, Query } from '#shared/query';
 import type { QueryState } from '#shared/query';
 import type {
@@ -40,10 +41,13 @@ async function handleBatchUpdateTransactions({
   learnCategories,
   runTransfers = true,
 }: Parameters<typeof batchUpdateTransactions>[0]) {
+  // Revaluations are recomputed from trades and prices, so edits from the
+  // app would be overwritten (or, for deletes, resurrected) anyway
+  const isEditable = (t: { id?: string }) => !isRevaluationId(t.id);
   const result = await batchUpdateTransactions({
-    added,
-    updated,
-    deleted,
+    added: added?.filter(isEditable),
+    updated: updated?.filter(isEditable),
+    deleted: deleted?.filter(isEditable),
     learnCategories,
     runTransfers,
   });

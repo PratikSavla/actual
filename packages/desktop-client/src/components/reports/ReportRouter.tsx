@@ -15,6 +15,7 @@ import { CustomReport } from './reports/CustomReport';
 import { Formula } from './reports/Formula';
 import { MonteCarlo } from './reports/monte-carlo/MonteCarlo';
 import { NetWorth } from './reports/NetWorth';
+import { PortfolioValue } from './reports/portfolio/PortfolioValue';
 import { Sankey } from './reports/Sankey';
 import { Spending } from './reports/Spending';
 import { Summary } from './reports/Summary';
@@ -37,6 +38,7 @@ export function ReportRouter() {
   const budgetAnalysisReportEnabled = useFeatureFlag('budgetAnalysisReport');
   const sankeyReportEnabled = useFeatureFlag('sankeyReport');
   const monteCarloReportEnabled = useFeatureFlag('monteCarloReport');
+  const investmentTrackingEnabled = useFeatureFlag('investmentTracking');
 
   return (
     <Routes>
@@ -221,6 +223,26 @@ export function ReportRouter() {
             element={
               <ReportBoundary>
                 <BalanceForecast />
+              </ReportBoundary>
+            }
+          />
+        </>
+      )}
+      {investmentTrackingEnabled && (
+        <>
+          <Route
+            path="/portfolio-value"
+            element={
+              <ReportBoundary>
+                <PortfolioValue />
+              </ReportBoundary>
+            }
+          />
+          <Route
+            path="/portfolio-value/:id"
+            element={
+              <ReportBoundary>
+                <PortfolioValue />
               </ReportBoundary>
             }
           />
