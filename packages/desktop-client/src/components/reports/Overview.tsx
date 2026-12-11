@@ -20,6 +20,7 @@ import type {
   DashboardWidgetEntity,
   ExportImportDashboard,
   MarkdownWidget,
+  SummaryWidget,
 } from '@actual-app/core/types/models';
 
 import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
@@ -109,7 +110,6 @@ export function Overview({ dashboard }: OverviewProps) {
   const firstDayOfWeekIdx = _firstDayOfWeekIdx || '0';
   const budgetAnalysisReportEnabled = useFeatureFlag('budgetAnalysisReport');
   const balanceForecastReportEnabled = useFeatureFlag('balanceForecastReport');
-  const monteCarloReportEnabled = useFeatureFlag('monteCarloReport');
   const investmentTrackingEnabled = useFeatureFlag('investmentTracking');
 
   const formulaMode = useFeatureFlag('formulaMode');
@@ -607,6 +607,17 @@ export function Overview({ dashboard }: OverviewProps) {
                               return;
                             }
 
+                            if (item === 'summary-card') {
+                              // New summary cards share one number size with
+                              // each other. Cards that predate this choice
+                              // have no mode saved and keep fitting their own
+                              // card.
+                              onAddWidget<SummaryWidget>(item, {
+                                fontSizeMode: 'matched',
+                              });
+                              return;
+                            }
+
                             onAddWidget(item);
                           }}
                           items={[
@@ -646,14 +657,10 @@ export function Overview({ dashboard }: OverviewProps) {
                                   },
                                 ]
                               : []),
-                            ...(monteCarloReportEnabled
-                              ? [
-                                  {
-                                    name: 'monte-carlo-card' as const,
-                                    text: t('Monte Carlo analysis'),
-                                  },
-                                ]
-                              : []),
+                            {
+                              name: 'monte-carlo-card' as const,
+                              text: t('Monte Carlo analysis'),
+                            },
                             ...(investmentTrackingEnabled
                               ? [
                                   {
@@ -975,8 +982,7 @@ export function Overview({ dashboard }: OverviewProps) {
                               onMetaChange(item, newMeta)
                             }
                           />
-                        ) : widget.type === 'monte-carlo-card' &&
-                          monteCarloReportEnabled ? (
+                        ) : widget.type === 'monte-carlo-card' ? (
                           <MonteCarloCard
                             widgetId={item.i}
                             isEditing={isEditing}

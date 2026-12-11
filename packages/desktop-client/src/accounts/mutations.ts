@@ -61,6 +61,8 @@ type CreateAccountPayload = {
   balance: number;
   offBudget: boolean;
   accountKind?: AccountEntity['account_kind'];
+  accountGroupId?: AccountGroupEntity['id'] | null;
+  newAccountGroupName?: AccountGroupEntity['name'];
 };
 
 export function useCreateAccountMutation() {
@@ -74,12 +76,16 @@ export function useCreateAccountMutation() {
       balance,
       offBudget,
       accountKind,
+      accountGroupId,
+      newAccountGroupName,
     }: CreateAccountPayload) => {
       const id = await send('account-create', {
         name,
         balance,
         offBudget,
         accountKind,
+        accountGroupId,
+        newAccountGroupName,
       });
       return id;
     },
